@@ -118,16 +118,29 @@ export function AppSidebar({
       panelClassName="h-full border-border bg-sidebar text-sidebar-foreground"
     >
       <AnimatedSidebarHeader className="p-3 pb-2">
-        <div className="flex min-h-11 items-center gap-3 overflow-hidden px-2">
-          <div className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <Command aria-hidden="true" className="size-4" />
+        <div className="flex min-h-11 items-center gap-2.5 overflow-hidden rounded-2xl border border-border bg-card px-2.5 py-2 shadow-2xs group-data-[state=collapsed]/sidebar:border-transparent group-data-[state=collapsed]/sidebar:bg-transparent group-data-[state=collapsed]/sidebar:px-1 group-data-[state=collapsed]/sidebar:shadow-none">
+          <div className="relative size-7 shrink-0">
+            <img
+              src="/souma-icon.svg"
+              alt="Souma logo"
+              className="size-full rounded-lg object-cover"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-card"
+            />
           </div>
           <button
             type="button"
             className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring group-data-[state=collapsed]/sidebar:hidden"
           >
-            <span className="truncate text-sm font-semibold text-foreground">
-              {workspaceName}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-semibold text-foreground">
+                {workspaceName}
+              </span>
+              <span className="block truncate text-[10px] text-emerald-600 dark:text-emerald-400">
+                Online
+              </span>
             </span>
             <ChevronsUpDown
               aria-hidden="true"

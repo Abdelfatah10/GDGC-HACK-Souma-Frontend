@@ -18,6 +18,10 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Google Authentication
+
+Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` in `frontend/.env.local` to the same Google OAuth client ID configured as `GOOGLE_CLIENT_ID` in the backend. In Google Cloud Console, allow the frontend's development and production origins as authorized JavaScript origins. Restart the frontend after changing environment variables.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

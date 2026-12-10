@@ -4,32 +4,32 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --sidebar: #f8fafc;
-  --sidebar-foreground: #0f172a;
-  --primary: #4f46e5;
+  --card-foreground: #111827;
+  --sidebar: #f8f9fb;
+  --sidebar-foreground: #111827;
+  --primary: #7c3aed;
   --primary-foreground: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --ring: #6366f1;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --border: #e8eaef;
+  --ring: #8b5cf6;
 }
 
 .dark {
   --background: #09090b;
   --foreground: #f4f4f5;
-  --card: #111114;
+  --card: #111115;
   --card-foreground: #f4f4f5;
-  --sidebar: #0e0e12;
+  --sidebar: #0e0e13;
   --sidebar-foreground: #f4f4f5;
-  --primary: #6366f1;
+  --primary: #8b5cf6;
   --primary-foreground: #ffffff;
-  --muted: #18181b;
+  --muted: #18181d;
   --muted-foreground: #a1a1aa;
-  --border: #27272a;
-  --ring: #818cf8;
+  --border: #25252d;
+  --ring: #8b5cf6;
 }
 
 @theme inline {
@@ -57,6 +57,31 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.glass-nav {
+  position: sticky;
+  top: 1rem;
+  z-index: 40;
+  width: min(calc(100% - 2rem), 72rem);
+  margin: 1rem auto 0;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 10%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  backdrop-filter: blur(20px) saturate(155%);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.landing-content,
+.marketplace-colors {
+  --primary: #f5b81d;
+  --primary-foreground: #11213e;
+  --ring: #f5b81d;
+}
+
 /* Hide browser and container scrollbars while preserving scroll behavior */
 * {
   scrollbar-width: none;
@@ -65,4 +90,15 @@ body {
 
 *::-webkit-scrollbar {
   display: none;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
 }

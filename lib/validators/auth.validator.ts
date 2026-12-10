@@ -6,7 +6,7 @@ import {
 } from "./common.validator";
 
 export const registerSchema = z
-  .object({
+  .strictObject({
     fullName: z
       .string()
       .trim()
@@ -15,10 +15,38 @@ export const registerSchema = z
     email: emailValueSchema.optional(),
     phone: phoneValueSchema.optional(),
     password: passwordSchema,
+    role: z.enum(["USER", "MERCHANT"]).default("USER"),
+    merchantProfile: z
+      .strictObject({
+        businessName: z
+          .string()
+          .trim()
+          .min(2, "Business name must be at least 2 characters.")
+          .max(160, "Business name must be at most 160 characters."),
+        businessType: z.string().trim().min(2).max(80).optional(),
+        description: z.string().trim().min(1).max(2000).optional(),
+      })
+      .optional(),
   })
   .refine((value) => Boolean(value.email || value.phone), {
     message: "Provide an email address or phone number.",
     path: ["email"],
+  })
+  .superRefine((value, context) => {
+    if (value.role === "MERCHANT" && !value.merchantProfile) {
+      context.addIssue({
+        code: "custom",
+        message: "Merchant accounts require a business profile.",
+        path: ["merchantProfile"],
+      });
+    }
+    if (value.role === "USER" && value.merchantProfile) {
+      context.addIssue({
+        code: "custom",
+        message: "User accounts cannot include a business profile.",
+        path: ["merchantProfile"],
+      });
+    }
   });
 
 export const loginSchema = z.object({

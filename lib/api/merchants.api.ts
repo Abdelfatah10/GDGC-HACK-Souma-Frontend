@@ -53,6 +53,25 @@ export const merchantsApi = {
     apiRequest<StoreBranch[]>(
       `/api/v1/merchants/me/stores/${storeId}/branches`,
     ),
+  createBranch: (storeId: string, data: Record<string, unknown>) =>
+    apiRequest<StoreBranch>(
+      `/api/v1/merchants/me/stores/${storeId}/branches`,
+      { method: "POST", body: data },
+    ),
+  updateBranch: (
+    storeId: string,
+    branchId: string,
+    data: Record<string, unknown>,
+  ) =>
+    apiRequest<StoreBranch>(
+      `/api/v1/merchants/me/stores/${storeId}/branches/${branchId}`,
+      { method: "PATCH", body: data },
+    ),
+  deleteBranch: (storeId: string, branchId: string) =>
+    apiRequest<Record<string, never>>(
+      `/api/v1/merchants/me/stores/${storeId}/branches/${branchId}`,
+      { method: "DELETE" },
+    ),
   listEmployees: (storeId: string) =>
     apiRequest<StoreEmployee[]>(
       `/api/v1/merchants/me/stores/${storeId}/employees`,

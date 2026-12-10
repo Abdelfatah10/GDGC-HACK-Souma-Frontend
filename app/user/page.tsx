@@ -1,9 +1,5 @@
-import { UserAccount } from "@/components/user-account";
+import { UserOverviewSection } from "@/components/user/user-sections";
 
 export default function UserPage() {
-  return (
-    <main className="min-h-svh w-full bg-background">
-      <UserAccount />
-    </main>
-  );
+  return <UserOverviewSection />;
 }

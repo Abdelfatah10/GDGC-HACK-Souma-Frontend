@@ -8,6 +8,60 @@ import type {
 import { apiRequest, type QueryParams } from "./client";
 
 export const engagementApi = {
+  listFavorites: () =>
+    apiRequest<Record<string, unknown>[]>("/api/v1/engagement/favorites"),
+  addFavorite: (productId: string) =>
+    apiRequest<Record<string, unknown>>("/api/v1/engagement/favorites", {
+      method: "POST",
+      body: { productId },
+    }),
+  removeFavorite: (productId: string) =>
+    apiRequest<Record<string, never>>(
+      `/api/v1/engagement/favorites/${productId}`,
+      { method: "DELETE" },
+    ),
+  listFollowedStores: () =>
+    apiRequest<Record<string, unknown>[]>("/api/v1/engagement/followed-stores"),
+  followStore: (storeId: string) =>
+    apiRequest<Record<string, unknown>>("/api/v1/engagement/followed-stores", {
+      method: "POST",
+      body: { storeId },
+    }),
+  unfollowStore: (storeId: string) =>
+    apiRequest<Record<string, never>>(
+      `/api/v1/engagement/followed-stores/${storeId}`,
+      { method: "DELETE" },
+    ),
+  listWatchlists: () =>
+    apiRequest<Record<string, unknown>[]>("/api/v1/engagement/watchlists"),
+  createWatchlist: (data: Record<string, unknown>) =>
+    apiRequest<Record<string, unknown>>("/api/v1/engagement/watchlists", {
+      method: "POST",
+      body: data,
+    }),
+  deleteWatchlist: (watchlistId: string) =>
+    apiRequest<Record<string, never>>(
+      `/api/v1/engagement/watchlists/${watchlistId}`,
+      { method: "DELETE" },
+    ),
+  createReview: (data: Record<string, unknown>) =>
+    apiRequest<Review>("/api/v1/engagement/reviews", {
+      method: "POST",
+      body: data,
+    }),
+  listOwnReviews: () =>
+    apiRequest<Review[]>("/api/v1/engagement/me/reviews"),
+  listStoreReviews: (storeId: string, query?: QueryParams) =>
+    apiRequest<Review[]>(`/api/v1/engagement/stores/${storeId}/reviews`, {
+      query,
+    }),
+  adminListReviews: (query?: QueryParams) =>
+    apiRequest<Review[]>("/api/v1/engagement/admin/reviews", { query }),
+  adminModerateReview: (reviewId: string, data: Record<string, unknown>) =>
+    apiRequest<Review>(
+      `/api/v1/engagement/admin/reviews/${reviewId}/moderation`,
+      { method: "PATCH", body: data },
+    ),
   listNotifications: (query?: QueryParams) =>
     apiRequest<Notification[]>("/api/v1/engagement/notifications", { query }),
   markAllNotificationsRead: () =>
@@ -20,10 +74,6 @@ export const engagementApi = {
       `/api/v1/engagement/notifications/${notificationId}/read`,
       { method: "PATCH" },
     ),
-  listStoreReviews: (storeId: string, query?: QueryParams) =>
-    apiRequest<Review[]>(`/api/v1/engagement/stores/${storeId}/reviews`, {
-      query,
-    }),
 };
 
 export const chatApi = {
@@ -31,7 +81,11 @@ export const chatApi = {
     apiRequest<ChatConversation[]>("/api/v1/chat/conversations", {
       query: query as QueryParams,
     }),
-  createConversation: (data: Record<string, unknown>) =>
+  getConversation: (conversationId: string) =>
+    apiRequest<ChatConversation>(
+      `/api/v1/chat/conversations/${conversationId}`,
+    ),
+  createConversation: (data: Record<string, unknown> = {}) =>
     apiRequest<ChatConversation>("/api/v1/chat/conversations", {
       method: "POST",
       body: data,

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="souma app icon">
+  <title>souma app icon</title>
+  <rect width="192" height="192" rx="48" fill="#14213d"/>
+  <path d="M82 66V58a14 14 0 0 1 28 0V66" fill="none" stroke="#ffc20e" stroke-width="8" stroke-linecap="round"/>
+  <path d="M58 72Q58 64 66 64H126Q134 64 134 72L142 122Q143 130 135 130H57Q49 130 50 122Z" fill="#ffc20e"/>
+  <path d="M58 72Q58 64 66 64H126Q134 64 134 72L135.6 82H56.4Z" fill="#e5a300"/>
+  <circle cx="84" cy="96" r="6" fill="none" stroke="#14213d" stroke-width="4.5"/>
+  <circle cx="108" cy="116" r="6" fill="none" stroke="#14213d" stroke-width="4.5"/>
+  <line x1="109" y1="91" x2="83" y2="121" stroke="#14213d" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="80" cy="153" r="6" fill="#ffc20e"/>
+  <circle cx="96" cy="153" r="6" fill="#5b5640"/>
+  <circle cx="112" cy="153" r="6" fill="#5b5640"/>
+</svg>

@@ -4,14 +4,44 @@ import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { AuthButton, AuthField, AuthShell } from "@/components/auth/auth-shell";
+import { useToast } from "@/components/ui/toast";
+import { ApiError, authApi } from "@/lib/api";
+import { emailSchema } from "@/lib/validators";
 
 export default function ForgotPasswordPage() {
+  const { toast } = useToast();
   const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSent(true);
+    setError(null);
+
+    const parsed = emailSchema.safeParse({ email });
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message ?? "Enter a valid email address.";
+      setError(msg);
+      toast.error("Invalid email", msg);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await authApi.forgotPassword(parsed.data);
+      setSent(true);
+      toast.success("Reset link sent", `Check ${parsed.data.email} for instructions.`);
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : "Unable to send reset link. Try again.";
+      setError(msg);
+      toast.error("Request failed", msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -19,7 +49,7 @@ export default function ForgotPasswordPage() {
       title={sent ? "Check your inbox" : "Forgot password"}
       description={
         sent
-          ? `We sent a password reset link to ${email}.`
+          ? `We sent password reset instructions to ${email}.`
           : "Enter your email address and we will send you a link to reset your password."
       }
       footer={
@@ -42,13 +72,13 @@ export default function ForgotPasswordPage() {
             <div className="text-xs leading-5 text-muted-foreground">
               If an account exists for{" "}
               <span className="font-medium text-foreground">{email}</span>,
-              you&apos;ll receive an email with instructions shortly.
+              you&apos;ll receive an email with a reset link shortly.
             </div>
           </div>
 
           <Link href="/reset-password">
             <AuthButton type="button">
-              <span>Continue to reset password</span>
+              <span>Have a reset token? Reset password</span>
               <ArrowRight aria-hidden="true" className="size-4" />
             </AuthButton>
           </Link>
@@ -72,10 +102,11 @@ export default function ForgotPasswordPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            error={error ?? undefined}
           />
 
-          <AuthButton className="mt-1">
-            <span>Send reset link</span>
+          <AuthButton className="mt-1" disabled={submitting}>
+            <span>{submitting ? "Sending..." : "Send reset link"}</span>
             <ArrowRight aria-hidden="true" className="size-4" />
           </AuthButton>
         </form>

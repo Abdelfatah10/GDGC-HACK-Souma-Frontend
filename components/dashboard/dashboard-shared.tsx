@@ -69,17 +69,28 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+        "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold tracking-wide",
         tone === "success" &&
-          "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+          "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
         tone === "warning" &&
-          "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-        tone === "danger" && "bg-red-500/15 text-red-600 dark:text-red-400",
-        tone === "primary" && "bg-primary/15 text-primary",
+          "bg-amber-500/15 text-amber-700 dark:text-amber-400",
+        tone === "danger" && "bg-red-500/15 text-red-700 dark:text-red-400",
+        tone === "primary" && "bg-primary/12 text-primary",
         tone === "neutral" && "bg-muted text-muted-foreground",
       )}
     >
-      {label}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-1.5 rounded-xs",
+          tone === "success" && "bg-emerald-500",
+          tone === "warning" && "bg-amber-500",
+          tone === "danger" && "bg-red-500",
+          tone === "primary" && "bg-primary",
+          tone === "neutral" && "bg-muted-foreground/60",
+        )}
+      />
+      <span>{label}</span>
     </span>
   );
 }

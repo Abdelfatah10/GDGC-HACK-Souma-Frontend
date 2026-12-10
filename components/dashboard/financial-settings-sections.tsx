@@ -5,12 +5,24 @@ import {
   CheckCircle2,
   CreditCard,
   DollarSign,
+  FileText,
   Percent,
+  Settings,
   Truck,
   UserCog,
   Wallet,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useToast } from "@/components/ui/toast";
+import {
+  ApiError,
+  billingApi,
+  deliveryApi,
+  engagementApi,
+  financeApi,
+  merchantsApi,
+} from "@/lib/api";
+import type { Notification, StoreEmployee } from "@/lib/types";
 import {
   DataCard,
   SectionHeader,
@@ -19,6 +31,20 @@ import {
 } from "./dashboard-shared";
 
 export function EarningsSection() {
+  const [financials, setFinancials] = useState<Record<string, unknown> | null>(null);
+  const [payouts, setPayouts] = useState<Record<string, unknown>[]>([]);
+
+  useEffect(() => {
+    Promise.allSettled([
+      financeApi.getOwnFinancials(),
+      financeApi.listOwnPayouts(),
+    ]).then((res) => {
+      if (res[0].status === "fulfilled") setFinancials(res[0].value.data);
+      if (res[1].status === "fulfilled" && Array.isArray(res[1].value.data))
+        setPayouts(res[1].value.data);
+    });
+  }, []);
+
   return (
     <div className="space-y-6">
       <SectionHeader
@@ -27,10 +53,26 @@ export function EarningsSection() {
       />
       <StatGrid
         stats={[
-          { label: "Available Balance", value: "312,400 DZD", delta: "Ready for payout", icon: Wallet },
-          { label: "Total Settled", value: "1,890,000 DZD", delta: "Last 6 months", icon: DollarSign },
-          { label: "Commission Rate", value: "5.0%", delta: "Pro Merchant tier", icon: Percent },
-          { label: "Pending Payouts", value: "1", delta: "Processing via bank transfer", icon: CreditCard },
+          {
+            label: "Available Balance",
+            value: `${Number(financials?.availableBalance ?? 0).toLocaleString()} DZD`,
+            icon: Wallet,
+          },
+          {
+            label: "Total Earnings",
+            value: `${Number(financials?.totalEarnings ?? 0).toLocaleString()} DZD`,
+            icon: DollarSign,
+          },
+          {
+            label: "Total Commissions",
+            value: `${Number(financials?.totalCommissions ?? 0).toLocaleString()} DZD`,
+            icon: Percent,
+          },
+          {
+            label: "Payouts",
+            value: String(payouts.length),
+            icon: CreditCard,
+          },
         ]}
       />
     </div>
@@ -38,37 +80,73 @@ export function EarningsSection() {
 }
 
 export function InvoicesSection() {
+  const [invoices, setInvoices] = useState<Record<string, unknown>[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    billingApi
+      .listOwnInvoices()
+      .then((res) =>
+        setInvoices(Array.isArray(res.data) ? res.data : []),
+      )
+      .catch(() => setInvoices([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="space-y-6">
       <SectionHeader
         title="Invoices"
         description="Subscription and AI usage invoices for your merchant account."
       />
-      <DataCard title="Billing Invoices" subtitle="Download or pay issued invoices">
-        <div className="divide-y divide-border px-5">
-          {[
-            { id: "INV-2026-12", amount: "4,900 DZD", date: "Dec 01, 2026", status: "PAID", tone: "success" as const },
-            { id: "INV-2026-11", amount: "4,900 DZD", date: "Nov 01, 2026", status: "PAID", tone: "success" as const },
-            { id: "INV-2026-10", amount: "4,900 DZD", date: "Oct 01, 2026", status: "PAID", tone: "success" as const },
-          ].map((inv) => (
-            <div key={inv.id} className="flex items-center justify-between py-3.5 text-sm">
-              <div>
-                <p className="font-mono text-xs font-medium text-foreground">{inv.id}</p>
-                <p className="text-xs text-muted-foreground">{inv.date}</p>
+      <DataCard title={`Billing Invoices (${invoices.length})`}>
+        {loading ? (
+          <div className="p-5 text-xs text-muted-foreground">Loading...</div>
+        ) : invoices.length === 0 ? (
+          <p className="p-5 text-xs text-muted-foreground">No invoices found.</p>
+        ) : (
+          <div className="divide-y divide-border px-5">
+            {invoices.map((inv, idx) => (
+              <div
+                key={String(inv.id ?? idx)}
+                className="flex items-center justify-between py-3.5 text-sm"
+              >
+                <span className="font-mono text-xs font-medium text-foreground">
+                  {String(inv.id ?? idx)}
+                </span>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-foreground">
+                    {Number(inv.amount ?? 0).toLocaleString()} DZD
+                  </span>
+                  <StatusBadge label={String(inv.status ?? "ISSUED")} tone="primary" />
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-foreground">{inv.amount}</span>
-                <StatusBadge label={inv.status} tone={inv.tone} />
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </DataCard>
     </div>
   );
 }
 
 export function SubscriptionSection() {
+  const [subscriptions, setSubscriptions] = useState<Record<string, unknown>[]>([]);
+  const [plans, setPlans] = useState<Record<string, unknown>[]>([]);
+
+  useEffect(() => {
+    Promise.allSettled([
+      billingApi.listOwnSubscriptions(),
+      billingApi.listPlans(),
+    ]).then((res) => {
+      if (res[0].status === "fulfilled" && Array.isArray(res[0].value.data))
+        setSubscriptions(res[0].value.data);
+      if (res[1].status === "fulfilled" && Array.isArray(res[1].value.data))
+        setPlans(res[1].value.data);
+    });
+  }, []);
+
+  const current = subscriptions[0];
+
   return (
     <div className="space-y-6">
       <SectionHeader
@@ -76,128 +154,202 @@ export function SubscriptionSection() {
         description="Manage your merchant tier, AI quota, and renewal cycle."
       />
       <div className="max-w-xl rounded-2xl border border-border bg-card p-6">
-        <div className="flex items-center justify-between">
-          <StatusBadge label="ACTIVE" tone="success" />
-          <span className="font-mono text-sm font-semibold text-foreground">
-            4,900 DZD / mo
-          </span>
-        </div>
-        <h3 className="mt-4 text-lg font-semibold text-foreground">
-          Pro Merchant Plan
-        </h3>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Includes up to 5 stores, unlimited deals, AI demand forecasts, and 5%
-          commission rate.
-        </p>
-        <div className="mt-5 flex gap-3">
-          <button
-            type="button"
-            className="h-9 rounded-xl bg-primary px-4 text-xs font-medium text-primary-foreground"
-          >
-            Renew / Upgrade
-          </button>
-        </div>
+        {current ? (
+          <>
+            <StatusBadge label={String(current.status ?? "ACTIVE")} tone="success" />
+            <h3 className="mt-4 text-lg font-semibold text-foreground">
+              Subscription #{String(current.id)}
+            </h3>
+          </>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            No active subscription. {plans.length} plan(s) available.
+          </p>
+        )}
       </div>
     </div>
   );
 }
 
 export function EmployeesSection() {
+  const [employees, setEmployees] = useState<StoreEmployee[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    merchantsApi
+      .listStores()
+      .then(async (res) => {
+        const firstStore = res.data?.[0];
+        if (!firstStore) return;
+        const empRes = await merchantsApi.listEmployees(firstStore.id);
+        setEmployees(Array.isArray(empRes.data) ? empRes.data : []);
+      })
+      .catch(() => setEmployees([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="space-y-6">
       <SectionHeader
         title="Employees"
         description="Assign branch managers and staff permissions across your stores."
       />
-      <DataCard title="Store Staff" subtitle="Active team members">
-        <div className="divide-y divide-border px-5">
-          {[
-            { name: "Karim N.", role: "Store Manager", branch: "Alger Centre" },
-            { name: "Lina T.", role: "Inventory Clerk", branch: "Oran" },
-          ].map((emp) => (
-            <div key={emp.name} className="flex items-center justify-between py-3.5 text-sm">
-              <div className="flex items-center gap-3">
-                <span className="grid size-8 place-items-center rounded-xl bg-muted text-foreground">
-                  <UserCog className="size-4" />
-                </span>
-                <div>
-                  <p className="font-medium text-foreground">{emp.name}</p>
-                  <p className="text-xs text-muted-foreground">{emp.branch}</p>
+      <DataCard title={`Store Staff (${employees.length})`}>
+        {loading ? (
+          <div className="p-5 text-xs text-muted-foreground">Loading...</div>
+        ) : employees.length === 0 ? (
+          <p className="p-5 text-xs text-muted-foreground">No employees found.</p>
+        ) : (
+          <div className="divide-y divide-border px-5">
+            {employees.map((emp) => (
+              <div key={emp.id} className="flex items-center justify-between py-3.5 text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-8 place-items-center rounded-xl bg-muted text-foreground">
+                    <UserCog className="size-4" />
+                  </span>
+                  <p className="font-medium text-foreground">
+                    {emp.user?.fullName ?? emp.userId}
+                  </p>
                 </div>
+                <StatusBadge label={emp.role} tone="primary" />
               </div>
-              <StatusBadge label={emp.role} tone="primary" />
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </DataCard>
     </div>
   );
 }
 
 export function DeliveryIntegrationsSection() {
+  const [providers, setProviders] = useState<Record<string, unknown>[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    deliveryApi
+      .listProviders()
+      .then((res) =>
+        setProviders(Array.isArray(res.data) ? res.data : []),
+      )
+      .catch(() => setProviders([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="space-y-6">
       <SectionHeader
         title="Delivery Integrations"
-        description="Connect courier accounts and API credentials for automated shipping."
+        description="Available courier providers for automated shipping."
       />
-      <div className="grid gap-4 sm:grid-cols-2">
-        {[
-          { name: "Yalidine Express", connected: true },
-          { name: "ZR Express", connected: false },
-        ].map((provider) => (
-          <div key={provider.name} className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between">
-              <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
-                <Truck className="size-4" />
-              </span>
-              <StatusBadge
-                label={provider.connected ? "Connected" : "Not connected"}
-                tone={provider.connected ? "success" : "neutral"}
-              />
+      {loading ? (
+        <p className="text-xs text-muted-foreground">Loading...</p>
+      ) : providers.length === 0 ? (
+        <p className="rounded-2xl border border-border bg-card p-6 text-xs text-muted-foreground">
+          No delivery providers configured.
+        </p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {providers.map((provider, idx) => (
+            <div key={String(provider.id ?? idx)} className="rounded-2xl border border-border bg-card p-5">
+              <div className="flex items-center justify-between">
+                <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <Truck className="size-4" />
+                </span>
+                <StatusBadge
+                  label={provider.isActive ? "Active" : "Inactive"}
+                  tone={provider.isActive ? "success" : "neutral"}
+                />
+              </div>
+              <h3 className="mt-3 text-sm font-semibold text-foreground">
+                {String(provider.name ?? "Provider")}
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {String(provider.description ?? "")}
+              </p>
             </div>
-            <h3 className="mt-3 text-sm font-semibold text-foreground">{provider.name}</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Automatic label creation and webhook tracking updates.
-            </p>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 export function NotificationsSection() {
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    engagementApi
+      .listNotifications({ limit: 30 })
+      .then((res) =>
+        setNotifications(Array.isArray(res.data) ? res.data : []),
+      )
+      .catch(() => setNotifications([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="space-y-6">
       <SectionHeader
         title="Notifications"
-        description="Recent alerts for orders, stock thresholds, and deal approvals."
+        description="Alerts for orders, stock thresholds, and deal approvals."
       />
-      <DataCard title="Inbox" subtitle="Latest system notifications">
-        <div className="divide-y divide-border px-5">
-          {[
-            { title: "Deal approved: Weekend Flash Tech", time: "10m ago" },
-            { title: "Low stock alert: LTH-BP-BRN (5 left)", time: "1h ago" },
-            { title: "New order ORD-9421 received", time: "3h ago" },
-          ].map((n) => (
-            <div key={n.title} className="flex items-center justify-between gap-3 py-3.5 text-sm">
-              <div className="flex items-center gap-3">
-                <Bell className="size-4 text-primary" />
-                <span className="text-xs font-medium text-foreground">{n.title}</span>
+      <DataCard title={`Inbox (${notifications.length})`}>
+        {loading ? (
+          <div className="p-5 text-xs text-muted-foreground">Loading...</div>
+        ) : notifications.length === 0 ? (
+          <p className="p-5 text-xs text-muted-foreground">No notifications yet.</p>
+        ) : (
+          <div className="divide-y divide-border px-5">
+            {notifications.map((n) => (
+              <div key={n.id} className="flex items-center justify-between gap-3 py-3.5 text-sm">
+                <div className="flex items-center gap-3">
+                  <Bell className="size-4 text-primary" />
+                  <div>
+                    <p className="text-xs font-medium text-foreground">{n.title}</p>
+                    <p className="text-xs text-muted-foreground">{n.message}</p>
+                  </div>
+                </div>
+                <span className="text-[11px] text-muted-foreground">
+                  {new Date(n.createdAt).toLocaleDateString()}
+                </span>
               </div>
-              <span className="text-[11px] text-muted-foreground">{n.time}</span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </DataCard>
     </div>
   );
 }
 
 export function SettingsSection() {
-  const [businessName, setBusinessName] = useState("Souma Commerce");
+  const { toast } = useToast();
+  const [businessName, setBusinessName] = useState("");
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    merchantsApi
+      .getMe()
+      .then((res) => {
+        if (res.data?.businessName) setBusinessName(res.data.businessName);
+      })
+      .catch(() => setBusinessName(""));
+  }, []);
+
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      await merchantsApi.updateMe({ businessName });
+      setSaved(true);
+      toast.success("Settings saved", `Updated ${businessName}.`);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      toast.error(
+        "Update failed",
+        err instanceof ApiError ? err.message : "Could not save settings.",
+      );
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -206,11 +358,7 @@ export function SettingsSection() {
         description="Configure merchant profile, business details, and preferences."
       />
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSaved(true);
-          setTimeout(() => setSaved(false), 2000);
-        }}
+        onSubmit={handleSave}
         className="max-w-xl space-y-4 rounded-2xl border border-border bg-card p-6"
       >
         <div className="flex flex-col gap-1.5">
@@ -220,8 +368,10 @@ export function SettingsSection() {
           <input
             id="merchant-name"
             type="text"
+            placeholder="Enter merchant business name"
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
+            required
             className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
@@ -242,3 +392,115 @@ export function SettingsSection() {
   );
 }
 
+const SETTINGS_TABS = [
+  { id: "settings", label: "Settings", icon: Settings },
+  { id: "employees", label: "Employees", icon: UserCog },
+  { id: "delivery", label: "Delivery Integrations", icon: Truck },
+  { id: "notifications", label: "Notifications", icon: Bell },
+] as const;
+
+export function SettingsHubSection({
+  initialTab = "settings",
+}: {
+  initialTab?: string;
+}) {
+  const validTab = SETTINGS_TABS.some((t) => t.id === initialTab)
+    ? initialTab
+    : "settings";
+  const [activeTab, setActiveTab] = useState(validTab);
+
+  return (
+    <div className="space-y-6">
+      <div className="border-border border-b">
+        <nav
+          aria-label="Settings sections"
+          className="-mb-px flex flex-wrap gap-6"
+        >
+          {SETTINGS_TABS.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={
+                  isActive
+                    ? "inline-flex items-center gap-2 border-primary border-b-2 pb-3 text-sm font-medium text-primary"
+                    : "inline-flex items-center gap-2 border-transparent border-b-2 pb-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                }
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {activeTab === "employees" ? (
+        <EmployeesSection />
+      ) : activeTab === "delivery" ? (
+        <DeliveryIntegrationsSection />
+      ) : activeTab === "notifications" ? (
+        <NotificationsSection />
+      ) : (
+        <SettingsSection />
+      )}
+    </div>
+  );
+}
+
+const FINANCIAL_TABS = [
+  { id: "earnings", label: "Earnings & Commissions", icon: Wallet },
+  { id: "invoices", label: "Invoices", icon: FileText },
+  { id: "subscription", label: "Subscription & Plan", icon: CreditCard },
+] as const;
+
+export function FinancialHubSection({
+  initialTab = "earnings",
+}: {
+  initialTab?: string;
+}) {
+  const validTab = FINANCIAL_TABS.some((t) => t.id === initialTab)
+    ? initialTab
+    : "earnings";
+  const [activeTab, setActiveTab] = useState(validTab);
+
+  return (
+    <div className="space-y-6">
+      <div className="border-border border-b">
+        <nav
+          aria-label="Financial sections"
+          className="-mb-px flex flex-wrap gap-6"
+        >
+          {FINANCIAL_TABS.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={
+                  isActive
+                    ? "inline-flex items-center gap-2 border-primary border-b-2 pb-3 text-sm font-medium text-primary"
+                    : "inline-flex items-center gap-2 border-transparent border-b-2 pb-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                }
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {activeTab === "invoices" ? (
+        <InvoicesSection />
+      ) : activeTab === "subscription" ? (
+        <SubscriptionSection />
+      ) : (
+        <EarningsSection />
+      )}
+    </div>
+  );
+}

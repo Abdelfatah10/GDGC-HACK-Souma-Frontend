@@ -1,66 +1,134 @@
 "use client";
 
-import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AuthButton, AuthField, AuthShell } from "@/components/auth/auth-shell";
+import { useAuth } from "@/components/auth/auth-provider";
+import {
+  AuthButton,
+  AuthDivider,
+  AuthField,
+  AuthShell,
+  GoogleAuthButton,
+} from "@/components/auth/auth-shell";
+import { useToast } from "@/components/ui/toast";
+import { ApiError, authApi } from "@/lib/api";
+import { loginSchema } from "@/lib/validators";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const router = useRouter();
+  const { setUser } = useAuth();
+  const { toast } = useToast();
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleGoogleSignIn = async (credential: string) => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await authApi.loginWithGoogle({ credential });
+      const user = res.data.user;
+      setUser(user);
+      toast.success("Welcome back", `Signed in as ${user.fullName}`);
+
+      if (user.role === "ADMIN") {
+        router.push("/admin");
+      } else if (user.role === "MERCHANT") {
+        router.push("/dashboard");
+      } else {
+        router.push("/user");
+      }
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : "Unable to sign in with Google. Try again.";
+      setError(msg);
+      toast.error("Google sign-in failed", msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleError = (message: string) => {
+    setError(message);
+    toast.error("Google sign-in failed", message);
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
+    setError(null);
+
+    const parsed = loginSchema.safeParse({ identifier, password });
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message ?? "Invalid login credentials.";
+      setError(msg);
+      toast.error("Sign in failed", msg);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await authApi.login(parsed.data);
+      const user = res.data.user;
+      setUser(user);
+      toast.success("Welcome back", `Signed in as ${user.fullName}`);
+
+      if (user.role === "ADMIN") {
+        router.push("/admin");
+      } else if (user.role === "MERCHANT") {
+        router.push("/dashboard");
+      } else {
+        router.push("/user");
+      }
+    } catch (err) {
+      const msg =
+        err instanceof ApiError ? err.message : "Unable to sign in. Try again.";
+      setError(msg);
+      toast.error("Sign in failed", msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <AuthShell
       title="Welcome back"
-      description="Sign in to your account to continue to your workspace."
+      description="Sign in to your Souma workspace."
       footer={
         <>
-          Don&apos;t have an account?{" "}
+          No account?{" "}
           <Link
             href="/register"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="font-semibold text-foreground underline-offset-4 hover:underline"
           >
             Create an account
           </Link>
         </>
       }
     >
-      {submitted ? (
-        <div className="flex flex-col items-start gap-4 rounded-xl border border-border bg-muted/50 p-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <CheckCircle2 aria-hidden="true" className="size-4 text-emerald-500" />
-            <span>Signed in as {email}</span>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Connect your authentication provider to complete the session.
-          </p>
-          <div className="flex w-full gap-2">
-            <Link href="/dashboard" className="w-full">
-              <AuthButton type="button">
-                <span>Go to workspace</span>
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </AuthButton>
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
+        <GoogleAuthButton
+          onCredential={handleGoogleSignIn}
+          onError={handleGoogleError}
+          text="signin_with"
+          disabled={submitting}
+        />
+
+        <AuthDivider />
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           <AuthField
             label="Email"
-            type="email"
-            name="email"
-            autoComplete="email"
-            placeholder="ava@souma.app"
+            type="text"
+            name="identifier"
+            autoComplete="username"
+            placeholder="you@souma.app"
             required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
           />
 
           <AuthField
@@ -68,7 +136,7 @@ export default function LoginPage() {
             type="password"
             name="password"
             autoComplete="current-password"
-            placeholder="••••••••"
+            placeholder="••••••••••"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -77,27 +145,18 @@ export default function LoginPage() {
                 href="/forgot-password"
                 className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
               >
-                Forgot password?
+                Forgot?
               </Link>
             }
           />
 
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-              className="size-4 rounded border-border accent-foreground"
-            />
-            <span>Remember this device for 30 days</span>
-          </label>
+          {error ? <p className="text-xs text-red-500">{error}</p> : null}
 
-          <AuthButton className="mt-1">
-            <span>Sign in</span>
-            <ArrowRight aria-hidden="true" className="size-4" />
+          <AuthButton className="mt-1" disabled={submitting}>
+            <span>{submitting ? "Signing in..." : "Sign in"}</span>
           </AuthButton>
         </form>
-      )}
+      </div>
     </AuthShell>
   );
 }

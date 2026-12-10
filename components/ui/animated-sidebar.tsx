@@ -1050,7 +1050,7 @@ export function AnimatedSidebarMenuButton({
         <motion.span
           layoutId={context.layoutId}
           transition={context.reduce ? { duration: 0 } : SPRING_LAYOUT}
-          className="absolute inset-0 rounded-xl bg-muted"
+          className="absolute inset-0 rounded-xl bg-primary/10"
         />
       ) : null}
       {icon ? (
@@ -1109,7 +1109,7 @@ export function AnimatedSidebarMenuButton({
     "relative flex min-h-9 w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-xl px-3 text-left text-sm font-medium outline-none",
     "text-muted-foreground transition-colors hover:text-foreground",
     "focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring",
-    isActive && "text-foreground",
+    isActive && "text-primary",
     disabled && "cursor-not-allowed opacity-40",
     className,
   );
