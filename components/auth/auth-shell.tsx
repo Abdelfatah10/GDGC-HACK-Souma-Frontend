@@ -63,14 +63,14 @@ export function AuthShell({
             <span className="grid size-8 place-items-center rounded-lg bg-foreground text-background">
               <Command aria-hidden="true" className="size-4" />
             </span>
-            <span>Acme Inc</span>
+            <span>Souma</span>
           </Link>
         </div>
 
         <div className="relative z-10 my-auto max-w-md space-y-8 py-12">
           <div className="space-y-3">
             <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-              Solace Workspace
+              Souma Marketplace
             </span>
             <h2 className="text-3xl font-semibold tracking-tight text-foreground">
               Your entire customer workflow, organized in one calm place.
@@ -105,7 +105,7 @@ export function AuthShell({
 
         <div className="relative z-10 flex items-center justify-between border-border border-t pt-6 text-xs text-muted-foreground">
           <span>&ldquo;The cleanest CRM our team has ever used.&rdquo;</span>
-          <span className="font-medium text-foreground">Ava Stone, Solace</span>
+          <span className="font-medium text-foreground">Ava Stone, Souma</span>
         </div>
       </aside>
 
@@ -119,7 +119,7 @@ export function AuthShell({
             <span className="grid size-7 place-items-center rounded-lg bg-foreground text-background">
               <Command aria-hidden="true" className="size-4" />
             </span>
-            <span>Acme Inc</span>
+            <span>Souma</span>
           </Link>
           <ThemeToggle className="ml-auto" />
         </header>

@@ -285,9 +285,9 @@ export function AnimatedSidebarProvider({
         data-slot="sidebar-wrapper"
         data-state={desktopOpen ? "expanded" : "collapsed"}
         style={{
-          "--sidebar-width": "16rem",
-          "--sidebar-width-icon": "4.25rem",
-          "--sidebar-width-mobile": "18rem",
+          "--sidebar-width": "13.75rem",
+          "--sidebar-width-icon": "4.5rem",
+          "--sidebar-width-mobile": "16rem",
           ...style,
         }}
         className={cn(
@@ -720,7 +720,7 @@ export const AnimatedSidebarContent = forwardRef<
       ref={forwardedRef}
       data-slot="sidebar-content"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden overscroll-contain px-2 py-2",
+        "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden overscroll-contain px-2 py-2 group-data-[state=collapsed]/sidebar:gap-0.5",
         className,
       )}
     />
@@ -753,7 +753,10 @@ export const AnimatedSidebarGroup = forwardRef<
       {...props}
       ref={forwardedRef}
       data-slot="sidebar-group"
-      className={cn("flex w-full min-w-0 flex-col px-1 py-1.5", className)}
+      className={cn(
+        "flex w-full min-w-0 flex-col px-1 py-1.5 group-data-[state=collapsed]/sidebar:py-0",
+        className,
+      )}
     />
   );
 });
@@ -774,8 +777,8 @@ export const AnimatedSidebarGroupLabel = forwardRef<
       aria-hidden={collapsed}
       data-slot="sidebar-group-label"
       className={cn(
-        "mb-1 h-7 overflow-hidden px-2 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-opacity",
-        collapsed ? "opacity-0" : "opacity-100",
+        "overflow-hidden px-2 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-[height,margin,opacity] duration-200",
+        collapsed ? "mb-0 h-0 opacity-0" : "mb-1 h-7 opacity-100",
         className,
       )}
     >
@@ -950,9 +953,9 @@ export function AnimatedSidebarMenuSubButton({
 
   const interactiveClassName = cn(
     "flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-xs outline-none",
-    "text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground",
-    "focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring",
-    isActive && "bg-muted/70 text-foreground",
+    "text-muted-foreground transition-colors hover:bg-dashboard-primary/5 hover:text-dashboard-primary",
+    "focus-visible:bg-dashboard-primary/10 focus-visible:ring-2 focus-visible:ring-dashboard-accent",
+    isActive && "bg-dashboard-primary/10 text-dashboard-primary",
     disabled && "cursor-not-allowed opacity-40",
     className,
   );

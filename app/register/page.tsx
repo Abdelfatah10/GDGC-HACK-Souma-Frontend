@@ -61,7 +61,7 @@ export default function RegisterPage() {
           type="email"
           name="email"
           autoComplete="email"
-          placeholder="ava@solace.app"
+          placeholder="ava@souma.app"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}

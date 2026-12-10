@@ -1,51 +1,120 @@
 "use client";
 
+import {
+  ArrowLeftRight,
+  BarChart3,
+  Bell,
+  Boxes,
+  CalendarClock,
+  CreditCard,
+  FileText,
+  LayoutGrid,
+  Megaphone,
+  MessageSquare,
+  Package,
+  Settings,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Store,
+  Tag,
+  Ticket,
+  Truck,
+  UserCog,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { useState } from "react";
 import { AppNavbar } from "@/components/app-navbar";
-import { AppSidebar } from "@/components/app-sidebar";
+import {
+  AppSidebar,
+  type SidebarNavGroup,
+  type SidebarNavItem,
+} from "@/components/app-sidebar";
+import { DashboardView } from "@/components/dashboard/dashboard-view";
 import {
   AnimatedSidebarInset,
   AnimatedSidebarProvider,
 } from "@/components/ui/animated-sidebar";
 
+const DASHBOARD_QUICK_ITEMS: SidebarNavItem[] = [
+  { label: "Dashboard", icon: LayoutGrid },
+];
+
+const DASHBOARD_GROUPS: SidebarNavGroup[] = [
+  {
+    label: "BUSINESS MANAGEMENT",
+    items: [
+      { label: "My Stores", icon: Store },
+      { label: "Products", icon: Package },
+      { label: "Inventory", icon: Boxes },
+      { label: "Stock Movements", icon: ArrowLeftRight },
+    ],
+  },
+  {
+    label: "SALES",
+    items: [
+      { label: "Deals", icon: Tag },
+      { label: "Campaigns", icon: Megaphone },
+      { label: "Coupons", icon: Ticket },
+      { label: "Orders", icon: ShoppingBag },
+      { label: "Reservations", icon: CalendarClock },
+      { label: "Shipments", icon: Truck },
+    ],
+  },
+  {
+    label: "CUSTOMER RELATIONS",
+    items: [
+      { label: "Customers", icon: Users },
+      { label: "Reviews", icon: Star },
+      { label: "AI Assistant / Chat", icon: MessageSquare },
+    ],
+  },
+  {
+    label: "INTELLIGENCE",
+    items: [
+      { label: "Analytics", icon: BarChart3 },
+      { label: "AI Insights", icon: Sparkles },
+    ],
+  },
+  {
+    label: "FINANCIAL",
+    items: [
+      { label: "Earnings & Commissions", icon: Wallet },
+      { label: "Invoices", icon: FileText },
+      { label: "Subscription & Plan", icon: CreditCard },
+    ],
+  },
+  {
+    label: "SETTINGS",
+    items: [
+      { label: "Employees", icon: UserCog },
+      { label: "Delivery Integrations", icon: Truck },
+      { label: "Notifications", icon: Bell },
+      { label: "Settings", icon: Settings },
+    ],
+  },
+];
+
 export default function AnimatedSidebarPreview() {
-  const [active, setActive] = useState("People");
+  const [active, setActive] = useState("Dashboard");
 
   return (
-    <div className="w-full px-0 py-2 sm:p-3">
-      <AnimatedSidebarProvider className="h-[720px] min-h-0 overflow-hidden rounded-2xl border border-foreground/[0.08] bg-background">
-        <AppSidebar active={active} onSelect={setActive} />
+    <div className="h-svh w-full">
+      <AnimatedSidebarProvider className="h-svh min-h-0 overflow-hidden bg-background">
+        <AppSidebar
+          active={active}
+          onSelect={setActive}
+          quickItems={DASHBOARD_QUICK_ITEMS}
+          groups={DASHBOARD_GROUPS}
+          className="h-full min-h-0"
+        />
 
-        <AnimatedSidebarInset className="min-h-0 bg-background">
+        <AnimatedSidebarInset className="h-full min-h-0 bg-background">
           <AppNavbar title={active} />
 
-          <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-5 sm:p-7">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Wednesday, July 29
-              </p>
-              <h3 className="mt-2 max-w-md text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                Good morning, Ava.
-              </h3>
-              <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Your workspace stays in place while the navigation folds down to
-                a focused icon rail.
-              </p>
-            </div>
-
-            <div className="flex items-end justify-between border-border border-t pt-4">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Active view
-                </p>
-                <p className="mt-1 text-sm font-medium text-foreground">
-                  {active}
-                </p>
-              </div>
-              <p className="hidden text-xs text-muted-foreground sm:block">
-                Press ⌘B to toggle
-              </p>
-            </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-7">
+            <DashboardView active={active} onNavigate={setActive} />
           </div>
         </AnimatedSidebarInset>
       </AnimatedSidebarProvider>

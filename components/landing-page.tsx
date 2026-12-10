@@ -76,7 +76,7 @@ export function LandingPage() {
             <span className="grid size-7 place-items-center rounded-lg bg-foreground text-background">
               <Command aria-hidden="true" className="size-4" />
             </span>
-            <span>Acme Inc</span>
+            <span>Souma</span>
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
@@ -121,7 +121,7 @@ export function LandingPage() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3.5 py-1 text-xs font-medium text-muted-foreground">
               <span className="size-2 rounded-full bg-emerald-500" />
-              Solace Workspace · Modern CRM
+              Souma Marketplace · Modern Commerce
             </span>
 
             <h1 className="mt-6 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl">
@@ -279,7 +279,7 @@ export function LandingPage() {
                 <span>Ready in seconds</span>
               </div>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
-                Ready to try Solace Workspace?
+                Ready to try Souma?
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Create an account or jump straight into the interactive
@@ -311,7 +311,7 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
             <Command aria-hidden="true" className="size-3.5 text-foreground" />
-            <span>Acme Inc · Solace Workspace</span>
+            <span>Souma · Marketplace Platform</span>
           </div>
           <div className="flex items-center gap-5">
             <Link href="/dashboard" className="hover:text-foreground">

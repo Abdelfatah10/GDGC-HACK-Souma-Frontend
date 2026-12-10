@@ -2,49 +2,136 @@
 
 import {
   Activity,
+  AlertTriangle,
+  ArrowLeftRight,
+  BadgeCheck,
+  BarChart3,
   Bell,
   Building2,
+  CalendarClock,
   CheckCircle2,
   CreditCard,
   DollarSign,
+  FileBarChart,
+  FileText,
+  Flag,
+  History,
+  KeyRound,
+  Layers,
   LayoutGrid,
+  Megaphone,
+  Package,
+  Percent,
+  Receipt,
+  RotateCcw,
   ScrollText,
   Search,
   Settings,
+  ShieldAlert,
   ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Store,
+  Tag,
+  Truck,
+  UserCheck,
+  UserCog,
   UserPlus,
   Users,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AppNavbar } from "@/components/app-navbar";
-import { AppSidebar, type SidebarNavItem } from "@/components/app-sidebar";
+import {
+  AppSidebar,
+  type SidebarNavGroup,
+  type SidebarNavItem,
+} from "@/components/app-sidebar";
 import {
   AnimatedSidebarInset,
   AnimatedSidebarProvider,
 } from "@/components/ui/animated-sidebar";
 import { cn } from "@/lib/utils";
 
-const ADMIN_QUICK_ITEMS: SidebarNavItem[] = [
-  { label: "Overview", icon: LayoutGrid },
-  { label: "Audit Logs", icon: ScrollText },
-  { label: "Alerts", icon: Bell, badge: "3" },
-];
+const ADMIN_QUICK_ITEMS: SidebarNavItem[] = [];
 
-const ADMIN_WORKSPACE_ITEMS: SidebarNavItem[] = [
+const ADMIN_GROUPS: SidebarNavGroup[] = [
   {
-    label: "Users",
-    icon: Users,
-    children: ["All users", "Roles & permissions", "Invitations"],
+    label: "Overview",
+    items: [
+      { label: "Dashboard", icon: LayoutGrid },
+      { label: "Platform Analytics", icon: BarChart3 },
+    ],
   },
-  { label: "Organizations", icon: Building2 },
   {
-    label: "Billing & Plans",
-    icon: CreditCard,
-    children: ["Subscriptions", "Invoices"],
+    label: "User Management",
+    items: [
+      { label: "Customers", icon: Users },
+      { label: "Merchants", icon: Store },
+      { label: "Admins & Staff", icon: UserCog },
+      { label: "User Reports", icon: Flag },
+    ],
   },
-  { label: "Security", icon: ShieldCheck },
-  { label: "System Settings", icon: Settings },
+  {
+    label: "Marketplace Management",
+    items: [
+      { label: "Stores & Branches", icon: Building2 },
+      { label: "Products", icon: Package },
+      { label: "Categories & Brands", icon: Layers },
+      { label: "Deals & Offers", icon: Tag },
+      { label: "Campaigns & Banners", icon: Megaphone },
+    ],
+  },
+  {
+    label: "Moderation & Trust",
+    items: [
+      { label: "Merchant Verification", icon: UserCheck },
+      { label: "Product Moderation", icon: ShieldAlert },
+      { label: "Deal Moderation", icon: ShieldCheck },
+      { label: "Reports & Complaints", icon: AlertTriangle },
+      { label: "Moderation History", icon: History },
+    ],
+  },
+  {
+    label: "Orders & Operations",
+    items: [
+      { label: "All Orders", icon: ShoppingBag },
+      { label: "Reservations", icon: CalendarClock },
+      { label: "Shipments", icon: Truck },
+      { label: "Refunds", icon: RotateCcw },
+      { label: "Delivery Providers", icon: ArrowLeftRight },
+    ],
+  },
+  {
+    label: "Financial Management",
+    items: [
+      { label: "Transactions", icon: Receipt },
+      { label: "Commissions", icon: Percent },
+      { label: "Merchant Payouts", icon: Wallet },
+      { label: "Merchant Subscriptions", icon: CreditCard },
+      { label: "Plans & Pricing", icon: DollarSign },
+      { label: "Invoices", icon: FileText },
+    ],
+  },
+  {
+    label: "Platform Intelligence",
+    items: [
+      { label: "AI Insights", icon: Sparkles },
+      { label: "Suspicious Activity", icon: Activity },
+      { label: "Discount Verification", icon: BadgeCheck },
+      { label: "Platform Reports", icon: FileBarChart },
+    ],
+  },
+  {
+    label: "System",
+    items: [
+      { label: "Notifications", icon: Bell },
+      { label: "Admin Activity Logs", icon: ScrollText },
+      { label: "Roles & Permissions", icon: KeyRound },
+      { label: "Platform Settings", icon: Settings },
+    ],
+  },
 ];
 
 interface AdminUser {
@@ -160,7 +247,7 @@ const AUDIT_EVENTS = [
 ];
 
 export function AdminDashboard() {
-  const [active, setActive] = useState("Overview");
+  const [active, setActive] = useState("Dashboard");
   const [users, setUsers] = useState<AdminUser[]>(INITIAL_USERS);
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"All" | AdminUser["role"]>("All");
@@ -192,22 +279,23 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="w-full px-0 py-2 sm:p-3">
-      <AnimatedSidebarProvider className="min-h-[calc(100svh-1.5rem)] overflow-hidden rounded-2xl border border-foreground/[0.08] bg-background">
+    <div className="h-svh w-full">
+      <AnimatedSidebarProvider className="h-svh min-h-0 overflow-hidden bg-background">
         <AppSidebar
           active={active}
           onSelect={setActive}
-          workspaceName="Acme Admin"
+          workspaceName="Souma Admin"
           quickItems={ADMIN_QUICK_ITEMS}
-          workspaceItems={ADMIN_WORKSPACE_ITEMS}
+          groups={ADMIN_GROUPS}
+          className="h-full min-h-0"
           user={{
             initials: "AD",
             name: "Admin Console",
-            email: "admin@solace.app",
+            email: "admin@souma.app",
           }}
         />
 
-        <AnimatedSidebarInset className="min-h-0 bg-background">
+        <AnimatedSidebarInset className="h-full min-h-0 bg-background">
           <AppNavbar
             title={`Admin · ${active}`}
             actions={
@@ -224,7 +312,7 @@ export function AdminDashboard() {
                     setInviteNotice(true);
                     setTimeout(() => setInviteNotice(false), 2500);
                   }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-foreground px-3 text-xs font-medium text-background transition-opacity hover:opacity-90"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-dashboard-primary px-3 text-xs font-medium text-dashboard-accent transition-opacity hover:opacity-90"
                 >
                   <UserPlus aria-hidden="true" className="size-3.5" />
                   <span>Invite user</span>
@@ -233,7 +321,7 @@ export function AdminDashboard() {
             }
           />
 
-          <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6">
+          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4 sm:p-6">
             {inviteNotice ? (
               <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/60 px-4 py-2.5 text-xs font-medium text-foreground">
                 <CheckCircle2
@@ -255,7 +343,7 @@ export function AdminDashboard() {
                     <p className="text-xs font-medium text-muted-foreground">
                       {label}
                     </p>
-                    <span className="grid size-8 place-items-center rounded-xl bg-muted text-foreground">
+                    <span className="grid size-8 place-items-center rounded-xl bg-dashboard-accent/15 text-dashboard-primary">
                       <Icon aria-hidden="true" className="size-4" />
                     </span>
                   </div>
@@ -306,7 +394,7 @@ export function AdminDashboard() {
                             className={cn(
                               "rounded-md px-2 py-1 font-medium transition-colors",
                               roleFilter === role
-                                ? "bg-foreground text-background"
+                                ? "bg-dashboard-primary text-dashboard-accent"
                                 : "text-muted-foreground hover:text-foreground",
                             )}
                           >

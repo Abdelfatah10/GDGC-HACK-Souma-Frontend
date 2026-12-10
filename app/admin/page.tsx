@@ -2,7 +2,7 @@ import { AdminDashboard } from "@/components/admin-dashboard";
 
 export default function AdminPage() {
   return (
-    <main className="min-h-svh w-full bg-background">
+    <main className="h-svh w-full overflow-hidden bg-background">
       <AdminDashboard />
     </main>
   );
